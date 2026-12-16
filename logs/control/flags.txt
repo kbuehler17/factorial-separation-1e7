@@ -1,0 +1,17 @@
+Bv3 n=2 d=-2 l=2
+Bv3 n=2 d=-2 l=3
+Bv3 n=2 d=-2 l=5
+Bv3 n=2 d=-2 l=7
+Bv3 n=2 d=-2 l=11
+Bv3 n=2 d=-2 l=13
+Bv3 n=2 d=-2 l=17
+Bv3 n=2 d=-2 l=19
+B n=2 d=2
+B n=3 d=-2
+Bv3 n=3 d=2 l=3
+B n=3 d=3
+A n=4
+Bv3 n=4 d=3 l=3
+A n=5
+Bv3 n=5 d=5 l=3
+A n=7

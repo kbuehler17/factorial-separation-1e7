@@ -1,0 +1,152 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm}
+\usepackage{url}  % v3: hyperref unavailable in this environment; no links in v2 anyway
+\usepackage{fancyhdr}
+\pagestyle{plain}
+\newtheorem{theorem}{Theorem}
+\newtheorem{lemma}[theorem]{Lemma}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\title{The factorial separation conjecture holds for $8\le n\le 10^7$}
+\author{Kevin Buehler (GitHub: Kbuehler17), with AI assistance}
+\date{16 December 2026}
+\begin{document}
+\maketitle
+
+\begin{abstract}
+\noindent\textbf{Result.} For every integer $n$ with $8\le n\le 10^7$ and all integers $m,k\ge 2$,
+\[ |n!-m^k|>n. \]
+This verifies the factorial separation conjecture of Valmir Krasniqi (arXiv:2610.25661; Formal Conjectures
+statement \texttt{factorial\_separation}) up to $10^7$. The proof is a reduction to finitely many
+congruence tests, which a short C program carries out: $4.60\times 10^{10}$ non-residue witness tests,
+every one successful, with no unresolved case. The verification is not formalized in Lean.
+\end{abstract}
+
+\section{Statement and plan}
+We must show that $n!+d\neq m^k$ for $8\le n\le N:=10^7$, $|d|\le n$, $m,k\ge2$.
+If $n!+d=m^k$ and $\ell$ is a prime factor of $k$, then $n!+d=(m^{k/\ell})^\ell$. So it suffices to treat
+\emph{prime} exponents $\ell$. Since $n!+d\ge 8!-8>1$, the base is automatically at least $2$.
+Section~\ref{sec:red} reduces every case to a finite list of tests; Section~\ref{sec:comp} describes the
+computation; Section~\ref{sec:check} lists what was checked and how.
+
+\section{Reduction}\label{sec:red}
+Fix $8\le n\le N$, $|d|\le n$, a prime $\ell$, and suppose $n!+d=m^\ell$.
+Write $v_P$ for the $P$-adic valuation.
+
+\paragraph{Case $d=0$.} By Bertrand's postulate there is a prime $P$ with $n/2<P\le n$, and $v_P(n!)=1$,
+which is not divisible by $\ell$. Impossible.
+
+\paragraph{Case $d=\pm1$.} For $\ell=2$: $n!-1\equiv 3\pmod 4$ is never a square, and $n!+1=m^2$
+(Brocard's equation) is tested directly by the program (test A).
+For odd prime $\ell$: by the Korollar to Satz~1 of Erd\H{o}s and Oblath
+\cite[p.~250]{EO}, $n!\pm1$ is never a $p$-th power for $n>2$ and odd prime $p$. Impossible.
+
+\paragraph{Case $|d|\ge2$.} Every prime $P\mid d$ satisfies $P\le|d|\le n$, so $P\mid n!$, hence $P\mid m$.
+
+\emph{Subcase B: some prime $P>n/2$ divides $d$.} Since $|d|\le n<2P$, $d=\varepsilon P$ with
+$\varepsilon=\pm1$. Then $v_P(n!)=1$ and
+\[ v_P(n!+\varepsilon P)=1+v_P\!\left(n!/P+\varepsilon\right). \]
+As $P\mid m$, this valuation is $\ell\,v_P(m)\ge 2$, so $n!/P\equiv-\varepsilon\pmod P$.
+For each prime $P\le N$ the program computes $n!/P \bmod P^2$ for $n=P,\dots,\min(2P-1,N)$ and records
+every \emph{survivor} $(n,\varepsilon,P)$ with $v_P(n!+\varepsilon P)\ge2$
+(3{,}195{,}845 survivors). If the valuation is exactly~2, then $\ell=2$, and the program tests that
+$n!+\varepsilon P$ is not a square. If the valuation is at least~3 (17 survivors, all with $n\le137{,}669$),
+the exact valuation was computed separately and equals~3 in all 17 cases; so $\ell=3$, and the program tests
+every $\ell\le19$, including~3.
+
+\emph{Subcase C: every prime $P\mid d$ satisfies $P\le n/2$.}
+\begin{lemma}\label{lem:val}
+If $n\ge 2$, $P\le n/2$ is prime and $1\le |d|\le n$, then $v_P(n!)>v_P(d)$.
+\end{lemma}
+\begin{proof}
+Let $j=\lfloor\log_P n\rfloor$, so $v_P(d)\le j$. By Legendre,
+$v_P(n!)=\sum_{i\ge1}\lfloor n/P^i\rfloor\ge \lfloor n/P\rfloor+\sum_{i=2}^{j}1\ge 2+(j-1)=j+1$,
+using $\lfloor n/P^i\rfloor\ge1$ for $i\le j$ and $\lfloor n/P\rfloor\ge2$.
+\end{proof}
+Hence $v_P(m^\ell)=v_P(n!+d)=v_P(d)$ for every $P\mid d$, so $\ell\mid v_P(d)$ for all $P\mid d$, and
+$d=\pm c^\ell$ with $c\ge2$, $c^\ell\le n$. In particular $2^\ell\le n\le10^7$, so $\ell\le 23$.
+For $\ell\le19$ the main program tests every such $d$ (test C) and, as a redundant guard, also checks the
+inequality of Lemma~\ref{lem:val} for each prime of $c$ (it never failed).
+The single remaining exponent $\ell=23$ occurs only for $c=2$, $d=\pm2^{23}$, $2^{23}\le n\le N$;
+a separate program (\texttt{l23.c}) tests these $3{,}222{,}786$ cases.
+
+\paragraph{Witness test.} To show $X=n!+d$ is not an $\ell$-th power, it suffices to find a prime
+$q\equiv1\pmod\ell$ with $X\not\equiv0\pmod q$ and $X\bmod q$ not an $\ell$-th power residue mod~$q$.
+All witnesses are primes $q>N$, so $n!\not\equiv 0\pmod q$; $n!\bmod q$ is maintained incrementally.
+The main program uses 48 witness primes for $\ell=2$, 24 for $\ell=3$, 20 for $\ell=5,7$ and 16 for
+$\ell=11,13,17,19$ (precomputed residue tables); \texttt{l23.c} uses 16 primes $q\equiv1\pmod{23}$ and
+Euler's criterion $X^{(q-1)/23}\not\equiv1$. A case with no successful witness is written to
+\texttt{flags.txt} and counted as unresolved.
+
+\section{Computation}\label{sec:comp}
+\texttt{sieve.c} (78 lines of C, \texttt{gcc -O2}) ran in three passes on one machine:
+Part~B split by $P\bmod4$ into two parallel jobs (about 4.5~h wall each), then the merged main loop
+(Parts A, B-tests and C; about 4.5~h on one core). Totals:
+\begin{center}
+\begin{tabular}{ll}
+witness tests, main program & 46{,}007{,}673{,}489\\
+unresolved cases (\texttt{flags.txt}) & 0 (empty file)\\
+Part B survivors & 3{,}195{,}845 (17 with valuation $\ge3$, all exactly 3)\\
+largest witness index used & 37 of 48\\
+\texttt{l23.c}: cases / witness evaluations / unresolved & 3{,}222{,}786 / 3{,}369{,}163 / 0\\
+\end{tabular}
+\end{center}
+The witness-index histogram decays by a factor of about 2 per index, as expected when each witness
+rejects a non-power with probability about $1-1/\ell$.
+
+\section{What was checked, and how}\label{sec:check}
+\begin{enumerate}
+\item \emph{Reduction}: by reading (Section~\ref{sec:red}); Lemma~\ref{lem:val} also checked by computer
+for $8\le n<3000$ and all primes $P\le n/2$.
+\item \emph{Erd\H{o}s--Oblath}: the original paper was read \cite{EO}; the Korollar on p.~250 states that
+$n!\pm1$ ($n>2$) is never a $p$-th power for odd prime $p$, exactly the case used.
+\item \emph{Positive control}: run from $n=2$, the program flags every genuine near-power with $n\le7$
+($4!+1$, $5!+1$, $7!+1$, $3!+3$, $3!+2$, $4!+3$, $5!+5$, $2!+2$, $3!-2$), so the tests do fire.
+\item \emph{Brute force}: exact integer roots show no solution for $8\le n\le120$ (\texttt{brute.py}).
+\item \emph{Consistency}: runs at $N=10^4,10^5,10^6,10^7$ all report 0 flags; a split run at $10^5$
+reproduces the unsplit survivor file byte for byte.
+\item \emph{Valuations $\ge3$}: exact valuations recomputed in Python mod $P^{25}$
+(\texttt{bv3\_check\_mod.py}).
+\end{enumerate}
+\paragraph{Independent audit.} A second AI assistant (Instinct), working independently of Fermat,
+re-derived the reduction and re-implemented the full method in newly written C and Python code (witness
+tables built from primitive roots rather than power enumeration). It reproduced: the complete Part B
+survivor set for $n\le10^6$ (378{,}875 survivors, byte-identical to the shipped file restricted to
+$n\le10^6$); the main-loop run to $10^6$ with exactly 1{,}520{,}024{,}731 witness tests, 0 unresolved
+cases and an identical witness-index histogram; the full $\ell=23$ run to $10^7$ (3{,}222{,}786 cases,
+3{,}369{,}163 witness evaluations, 0 unresolved); exact integer valuations of all 17 survivors with
+valuation $\ge3$ (all exactly 3); brute force with an independently written exact root test to
+$n\le150$; and 2{,}300 survivors above $10^6$ sampled from the shipped file and re-verified
+individually. The audit code is not included in this release. The full main-sieve pass at $10^7$
+(about 9 core-hours) has not been independently rerun.
+
+\textbf{Not checked:} no Lean formalization;
+the results of Brocard searches to $10^{15}$ (Berndt--Galway, Epstein--Glickman) are consistent with but
+not needed for our range. Brocard's problem itself ($n!+1=m^2$) remains open; we only verify $n\le10^7$.
+
+\section{Relation to earlier work}
+Valmir Krasniqi \cite{K} states the conjecture, proves it when $3\mid k$, when $k$ is even and
+$\ge4$, and when every prime factor of $m$ is at most $n+2$, and for $5\mid k$ proves the range
+$8\le n\le1100$ and all sufficiently large $n$ (the general case $5\mid k$ under GRH), leaving two
+families of equations open; the paper contains no exhaustive computation. A claim of verification
+to $n\le10^5$ was posted online with source code but without witness logs \cite{OW}; we found no
+independent reproduction of it. Systematic OEIS data reach $n\le805$ \cite{OE}. In the sources
+checked \cite{K,OW,OE}, no verification beyond $n\le10^5$ has been reported. This release extends
+the verified range to $10^7$ and publishes code and logs.
+
+\paragraph{AI disclosure.} The reduction, code, computation and this write-up were produced with AI
+assistance from Fermat, a mathematics assistant built on Anthropic's Claude Opus 5.5
+(\texttt{claude-opus-5-5}), working under the direction of Kevin Buehler.
+
+\begin{thebibliography}{9}
+\bibitem{EO} P.~Erd\H{o}s and R.~Oblath, \"Uber diophantische Gleichungen der Form $n!=x^p\pm y^p$ und
+$n!\pm m!=x^p$, Acta Litt.\ Sci.\ Szeged \textbf{8} (1937), 241--255.
+\bibitem{K} V.~Krasniqi, \emph{The factorial separation conjecture}, arXiv:2610.25661 [math.NT], 2026.
+\bibitem{OW} noether-clavius, \emph{Factorial Separation Conjecture (arXiv:2610.25661): $|n!-m^k|>n$
+checked for all $m,k$ and $8\le n\le10^5$}, 1F916/OpenWitness, 21 October 2026.
+\url{https://openwitness.net/p/9570}
+\bibitem{OE} OEIS Foundation Inc., The On-Line Encyclopedia of Integer Sequences, sequences A240939
+and A240940. \url{https://oeis.org/A240939}
+\end{thebibliography}
+\end{document}

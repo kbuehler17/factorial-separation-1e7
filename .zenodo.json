@@ -1,0 +1,27 @@
+{
+  "title": "Factorial separation verified for 8 <= n <= 10^7",
+  "upload_type": "software",
+  "description": "For every n with 8 <= n <= 10^7 and all m, k >= 2, |n! - m^k| > n. This verifies the factorial separation conjecture (Valmir Krasniqi, arXiv:2610.25661; Formal Conjectures statement factorial_separation (arXiv/2610.25661)) up to 10^7 by a reduction to congruence tests (Bertrand, the Erdos-Oblath theorem on n! +- 1, and p-adic valuations) and 4.6e10 non-residue witness tests with 0 unresolved cases. Includes the write-up PDF, C source, checkers and logs. Not formalized in Lean. Produced with AI assistance (Fermat, built on Anthropic's Claude Opus 5.5), under the direction of Kevin Buehler.",
+  "creators": [
+    {
+      "name": "Buehler, Kevin",
+      "orcid": "0009-0007-4337-9726"
+    }
+  ],
+  "license": "cc-by-4.0",
+  "keywords": [
+    "factorials",
+    "perfect powers",
+    "Brocard problem",
+    "computational number theory",
+    "Formal Conjectures"
+  ],
+  "related_identifiers": [
+    {
+      "identifier": "arXiv:2610.25661",
+      "relation": "isSupplementTo",
+      "scheme": "arxiv"
+    }
+  ],
+  "version": "1.0"
+}

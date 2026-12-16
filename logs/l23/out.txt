@@ -1,0 +1,2 @@
+l=23 N=10000000 cases=3222786 witness_evals=3369163 flags=0
+witness index histogram: 1:3082798 2:133846 3:5904 4:229 5:9
