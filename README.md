@@ -1,5 +1,7 @@
 # Factorial separation verified for 8 <= n <= 10^7
 
+DOI: 10.5281/zenodo.25309680
+
 **Result.** For every n with 8 <= n <= 10^7 and all m, k >= 2: |n! - m^k| > n.
 This checks the factorial separation conjecture (Valmir Krasniqi, arXiv:2610.25661; Formal Conjectures statement
 `factorial_separation`, arXiv/2610.25661) up to 10^7. 46,007,673,489 witness tests in the main run plus
