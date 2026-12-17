@@ -6,6 +6,9 @@ DOI: 10.5281/zenodo.25309680
 This checks the factorial separation conjecture (Valmir Krasniqi, arXiv:2610.25661; Formal Conjectures statement
 `factorial_separation`, arXiv/2610.25661) up to 10^7. 46,007,673,489 witness tests in the main run plus
 3,369,163 in the l = 23 run; 0 unresolved cases. Not formalized in Lean.
+The [previous reported check](https://openwitness.net/p/9570) reached n = 100,000. This computation
+extends the checked range to n = 10,000,000, a 100-fold increase, with [code and logs
+available](https://doi.org/10.5281/zenodo.25309680).
 
 Author: Kevin Buehler (GitHub: Kbuehler17), with AI assistance.
 
